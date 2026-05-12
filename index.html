@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velara — Pleasure Without Compromise</title>
+    <style>
+        /* ========== RESET & BASE ========== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #1a1a1a;
+            background: #fafafa;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        a { text-decoration: none; color: inherit; }
+        img { max-width: 100%; display: block; }
+
+        /* ========== NAVIGATION ========== */
+        .nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+        .nav.scrolled {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 1px 20px rgba(0,0,0,0.06);
+            padding: 12px 40px;
+        }
+        .nav-logo {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            color: #fff;
+            transition: color 0.3s;
+        }
+        .nav.scrolled .nav-logo { color: #1a1a1a; }
+        .nav-links { display: flex; gap: 32px; align-items: center; }
+        .nav-links a {
+            font-size: 14px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.9);
+            transition: color 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .nav.scrolled .nav-links a { color: #555; }
+        .nav-links a:hover { opacity: 0.7; }
+        .nav-cta {
+            background: #fff;
+            color: #1a1a1a !important;
+            padding: 10px 24px;
+            border-radius: 100px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .nav.scrolled .nav-cta {
+            background: #1a1a1a;
+            color: #fff !important;
+        }
+
+        /* ========== HERO — FULL SCREEN VIDEO ========== */
+        .hero {
+            position: relative;
+            height: 100vh;
+            min-height: 700px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hero-video {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+        /* 如果没有视频，用渐变背景作为fallback */
+        .hero-gradient {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #0a0a0a 0%, #2d1b4e 40%, #1a0a2e 70%, #0a0a0a 100%);
+            z-index: -2;
+        }
+        .hero-overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.35);
+            z-index: -1;
+        }
+        .hero-content {
+            text-align: center;
+            color: #fff;
+            max-width: 800px;
+            padding: 0 24px;
+            animation: fadeInUp 1.2s ease-out;
+        }
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 20px;
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 100px;
+            font-size: 13px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 32px;
+            color: rgba(255,255,255,0.9);
+        }
+        .hero-title {
+            font-size: clamp(40px, 6vw, 72px);
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -2px;
+            margin-bottom: 24px;
+        }
+        .hero-title span {
+            display: block;
+            background: linear-gradient(135deg, #e8b4f8, #b4d4f8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-subtitle {
+            font-size: 18px;
+            color: rgba(255,255,255,0.8);
+            max-width: 500px;
+            margin: 0 auto 40px;
+            line-height: 1.7;
+        }
+        .hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+        .btn-primary {
+            background: #fff;
+            color: #1a1a1a;
+            padding: 16px 40px;
+            border-radius: 100px;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(255,255,255,0.2); }
+        .btn-secondary {
+            background: transparent;
+            color: #fff;
+            padding: 16px 40px;
+            border-radius: 100px;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border: 1.5px solid rgba(255,255,255,0.5);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .btn-secondary:hover { background: rgba(255,255,255,0.1); border-color: #fff; }
+        .hero-scroll {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255,255,255,0.6);
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: bounce 2s infinite;
+        }
+
+        /* ========== TRUST BAR ========== */
+        .trust-bar {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            padding: 40px 24px;
+            background: #fff;
+            border-bottom: 1px solid #f0f0f0;
+            flex-wrap: wrap;
+        }
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+        .trust-icon { font-size: 20px; }
+
+        /* ========== SCENE SECTION ========== */
+        .scene-section {
+            padding: 100px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .section-label {
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #999;
+            margin-bottom: 12px;
+        }
+        .section-title {
+            font-size: clamp(28px, 4vw, 44px);
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+        .section-desc {
+            font-size: 16px;
+            color: #666;
+            max-width: 600px;
+            margin-bottom: 48px;
+            line-height: 1.8;
+        }
+
+        /* ========== PRODUCT GRID ========== */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px 100px;
+        }
+        .product-card {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s;
+            border: 1px solid #f0f0f0;
+        }
+        .product-card:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.08); }
+        .product-img {
+            aspect-ratio: 4/5;
+            background: #f5f0f8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            position: relative;
+        }
+        .product-tag {
+            position: absolute;
+            top: 16px; left: 16px;
+            background: #1a1a1a;
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .product-info { padding: 20px; }
+        .product-name { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+        .product-desc { font-size: 14px; color: #888; margin-bottom: 12px; }
+        .product-bottom { display: flex; justify-content: space-between; align-items: center; }
+        .product-price { font-size: 20px; font-weight: 700; }
+        .product-price .from { font-size: 12px; color: #999; font-weight: 400; }
+        .product-rating { font-size: 13px; color: #888; }
+
+        /* ========== QUIZ CTA ========== */
+        .quiz-section {
+            background: linear-gradient(135deg, #1a0a2e, #2d1b4e);
+            padding: 100px 24px;
+            text-align: center;
+            color: #fff;
+        }
+        .quiz-title {
+            font-size: clamp(28px, 4vw, 44px);
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+        }
+        .quiz-desc {
+            font-size: 16px;
+            color: rgba(255,255,255,0.7);
+            max-width: 500px;
+            margin: 0 auto 40px;
+            line-height: 1.8;
+        }
+        .quiz-btn {
+            display: inline-block;
+            background: #fff;
+            color: #1a1a1a;
+            padding: 18px 48px;
+            border-radius: 100px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+        .quiz-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(255,255,255,0.15); }
+        .quiz-steps {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-top: 60px;
+            flex-wrap: wrap;
+        }
+        .quiz-step { text-align: center; max-width: 200px; }
+        .quiz-step-num {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .quiz-step-title { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+        .quiz-step-desc { font-size: 13px; color: rgba(255,255,255,0.6); }
+
+        /* ========== BUNDLE SECTION ========== */
+        .bundle-section {
+            padding: 100px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .bundle-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+        .bundle-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 32px;
+            border: 1px solid #f0f0f0;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .bundle-card:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.08); }
+        .bundle-badge {
+            position: absolute;
+            top: 20px; right: 20px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 4px 12px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .bundle-icon { font-size: 48px; margin-bottom: 20px; }
+        .bundle-name { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+        .bundle-desc { font-size: 14px; color: #666; margin-bottom: 20px; line-height: 1.7; }
+        .bundle-items { list-style: none; margin-bottom: 24px; }
+        .bundle-items li {
+            padding: 8px 0;
+            font-size: 14px;
+            color: #555;
+            border-bottom: 1px solid #f5f5f5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .bundle-items li::before { content: "✓"; color: #2e7d32; font-weight: 700; }
+        .bundle-price { font-size: 28px; font-weight: 700; }
+        .bundle-price .original {
+            text-decoration: line-through;
+            color: #ccc;
+            font-size: 18px;
+            margin-right: 8px;
+            font-weight: 400;
+        }
+
+        /* ========== SOCIAL PROOF ========== */
+        .reviews-section {
+            background: #fff;
+            padding: 100px 24px;
+        }
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .review-card {
+            padding: 32px;
+            background: #fafafa;
+            border-radius: 16px;
+        }
+        .review-stars { font-size: 16px; margin-bottom: 16px; letter-spacing: 2px; }
+        .review-text { font-size: 15px; color: #444; line-height: 1.8; margin-bottom: 16px; font-style: italic; }
+        .review-author { font-size: 13px; color: #999; }
+        .review-author strong { color: #333; font-weight: 600; }
+
+        /* ========== COMMUNITY SECTION ========== */
+        .community-section {
+            padding: 100px 24px;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .community-icon { font-size: 48px; margin-bottom: 24px; }
+        .community-title {
+            font-size: clamp(24px, 3.5vw, 36px);
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+        }
+        .community-desc {
+            font-size: 16px;
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 32px;
+        }
+        .community-stats {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            margin-top: 48px;
+            flex-wrap: wrap;
+        }
+        .stat { text-align: center; }
+        .stat-num { font-size: 36px; font-weight: 700; color: #1a1a1a; }
+        .stat-label { font-size: 13px; color: #999; margin-top: 4px; }
+
+        /* ========== FOOTER ========== */
+        .footer {
+            background: #1a1a1a;
+            color: #fff;
+            padding: 60px 24px 30px;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto 40px;
+        }
+        .footer-col-title {
+            font-size: 13px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            color: rgba(255,255,255,0.5);
+        }
+        .footer-links { list-style: none; }
+        .footer-links li { margin-bottom: 12px; }
+        .footer-links a {
+            font-size: 14px;
+            color: rgba(255,255,255,0.8);
+            transition: color 0.2s;
+        }
+        .footer-links a:hover { color: #fff; }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 13px;
+            color: rgba(255,255,255,0.4);
+        }
+
+        /* ========== ANIMATIONS ========== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-8px); }
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            .nav { padding: 12px 20px; }
+            .nav-links { display: none; } /* 移动端用hamburger */
+            .trust-bar { gap: 24px; padding: 24px 16px; }
+            .trust-item { font-size: 12px; }
+            .products-grid { grid-template-columns: 1fr; }
+            .quiz-steps { gap: 32px; }
+            .bundle-grid { grid-template-columns: 1fr; }
+            .reviews-grid { grid-template-columns: 1fr; }
+            .community-stats { gap: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== NAVIGATION ==================== -->
+<nav class="nav" id="nav">
+    <div class="nav-logo">VELARA</div>
+    <div class="nav-links">
+        <a href="#products">Shop</a>
+        <a href="#quiz">Find Yours</a>
+        <a href="#bundles">Bundles</a>
+        <a href="#community">Community</a>
+        <a href="#" class="nav-cta">Shop Now</a>
+    </div>
+</nav>
+
+<!-- ==================== HERO — VIDEO/ANIMATED BACKGROUND ==================== -->
+<section class="hero">
+    <!-- 视频背景（替换为实际视频URL） -->
+    <!-- <video class="hero-video" autoplay muted loop playsinline>
+        <source src="velara-hero.mp4" type="video/mp4">
+    </video> -->
+    <div class="hero-gradient"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <div class="hero-badge">🏳️‍🌈 By the community, for the community</div>
+        <h1 class="hero-title">
+            Pleasure<br>
+            <span>Without Compromise</span>
+        </h1>
+        <p class="hero-subtitle">
+            Body-safe essentials designed for how we love.
+            No shame. No judgment. Just good things.
+        </p>
+        <div class="hero-btns">
+            <button class="btn-primary" onclick="location.href='#products'">Shop Bestsellers</button>
+            <button class="btn-secondary" onclick="location.href='#quiz'">Take the Quiz</button>
+        </div>
+    </div>
+    <div class="hero-scroll">↓ Scroll to explore</div>
+</section>
+
+<!-- ==================== TRUST BAR ==================== -->
+<div class="trust-bar">
+    <div class="trust-item">
+        <span class="trust-icon">📦</span>
+        Discreet Packaging
+    </div>
+    <div class="trust-item">
+        <span class="trust-icon">🚚</span>
+        Free Shipping $49+
+    </div>
+    <div class="trust-item">
+        <span class="trust-icon">🔄</span>
+        30-Day Returns
+    </div>
+    <div class="trust-item">
+        <span class="trust-icon">🛡️</span>
+        Body-Safe Materials
+    </div>
+    <div class="trust-item">
+        <span class="trust-icon">🌈</span>
+        5% to LGBTQ+ Orgs
+    </div>
+</div>
+
+<!-- ==================== SCENE: FOR HIM ==================== -->
+<section class="scene-section" id="products">
+    <div class="section-label">For Him</div>
+    <h2 class="section-title">Built for how we play</h2>
+    <p class="section-desc">
+        Whether you're solo or with a partner, our curated collection is designed with gay and bi men in mind. Body-safe silicone. Fair prices. No compromises.
+    </p>
+    <div class="products-grid">
+        <div class="product-card">
+            <div class="product-img">
+                🎯
+                <span class="product-tag">Bestseller</span>
+            </div>
+            <div class="product-info">
+                <div class="product-name">Pulse Prostate Massager</div>
+                <div class="product-desc">10 vibration modes, waterproof, body-safe silicone</div>
+                <div class="product-bottom">
+                    <div class="product-price"><span class="from">from </span>$29</div>
+                    <div class="product-rating">⭐ 4.8 (326)</div>
+                </div>
+            </div>
+        </div>
+        <div class="product-card">
+            <div class="product-img">🔥</div>
+            <div class="product-info">
+                <div class="product-name">Slide Anal Plug Set</div>
+                <div class="product-desc">3 sizes for beginners to advanced, medical-grade silicone</div>
+                <div class="product-bottom">
+                    <div class="product-price">$24</div>
+                    <div class="product-rating">⭐ 4.9 (188)</div>
+                </div>
+            </div>
+        </div>
+        <div class="product-card">
+            <div class="product-img">
+                💧
+                <span class="product-tag">Essential</span>
+            </div>
+            <div class="product-info">
+                <div class="product-name">Velara Glide Lube</div>
+                <div class="product-desc">Water-based, long-lasting, easy clean. 120ml</div>
+                <div class="product-bottom">
+                    <div class="product-price">$12</div>
+                    <div class="product-rating">⭐ 4.7 (512)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== SCENE: FOR HER ==================== -->
+<section class="scene-section">
+    <div class="section-label">For Her</div>
+    <h2 class="section-title">Made by us, for us</h2>
+    <p class="section-desc">
+        Products designed for lesbian and bi women. From couples play to solo exploration — everything you need, nothing you don't.
+    </p>
+    <div class="products-grid">
+        <div class="product-card">
+            <div class="product-img">
+                ✨
+                <span class="product-tag">New</span>
+            </div>
+            <div class="product-info">
+                <div class="product-name">Duo Strap-On Harness Kit</div>
+                <div class="product-desc">Adjustable, comfortable, includes 2 dildos</div>
+                <div class="product-bottom">
+                    <div class="product-price"><span class="from">from </span>$39</div>
+                    <div class="product-rating">⭐ 4.8 (201)</div>
+                </div>
+            </div>
+        </div>
+        <div class="product-card">
+            <div class="product-img">🌸</div>
+            <div class="product-info">
+                <div class="product-name">Bloom Clitoral Vibrator</div>
+                <div class="product-desc">Air-pulse technology, whisper quiet, rechargeable</div>
+                <div class="product-bottom">
+                    <div class="product-price">$35</div>
+                    <div class="product-rating">⭐ 4.9 (447)</div>
+                </div>
+            </div>
+        </div>
+        <div class="product-card">
+            <div class="product-img">
+                💕
+                <span class="product-tag">Couple Favorite</span>
+            </div>
+            <div class="product-info">
+                <div class="product-name">Sync Double Vibe</div>
+                <div class="product-desc">Wearable, app-controlled, designed for shared pleasure</div>
+                <div class="product-bottom">
+                    <div class="product-price">$45</div>
+                    <div class="product-rating">⭐ 4.7 (156)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== QUIZ CTA ==================== -->
+<section class="quiz-section" id="quiz">
+    <h2 class="quiz-title">Not sure where to start?</h2>
+    <p class="quiz-desc">
+        Answer 6 quick questions. We'll match you with the perfect product — no awkward browsing required.
+    </p>
+    <button class="quiz-btn" onclick="startQuiz()">Take the 2-Minute Quiz →</button>
+    <div class="quiz-steps">
+        <div class="quiz-step">
+            <div class="quiz-step-num">1</div>
+            <div class="quiz-step-title">Tell us about you</div>
+            <div class="quiz-step-desc">Solo or partnered? Experience level?</div>
+        </div>
+        <div class="quiz-step">
+            <div class="quiz-step-num">2</div>
+            <div class="quiz-step-title">What do you like?</div>
+            <div class="quiz-step-desc">Vibration, pressure, or sensation?</div>
+        </div>
+        <div class="quiz-step">
+            <div class="quiz-step-num">3</div>
+            <div class="quiz-step-title">Get your match</div>
+            <div class="quiz-step-desc">Personalized picks, just for you.</div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== BUNDLES ==================== -->
+<section class="bundle-section" id="bundles">
+    <div class="section-label">Starter Kits</div>
+    <h2 class="section-title">Everything you need, in one box</h2>
+    <p class="section-desc">New here? Our bundles take the guesswork out. Save up to 30% vs. buying separately.</p>
+    <div class="bundle-grid">
+        <div class="bundle-card">
+            <span class="bundle-badge">Save 25%</span>
+            <div class="bundle-icon">📦</div>
+            <div class="bundle-name">The Starter Kit</div>
+            <div class="bundle-desc">Everything a beginner needs. No awkward shopping — just open and explore.</div>
+            <ul class="bundle-items">
+                <li>Velara Glide Lube (120ml)</li>
+                <li>Silicone Plug (medium)</li>
+                <li>Toy Cleaner Spray</li>
+                <li>Discreet storage pouch</li>
+            </ul>
+            <div class="bundle-price"><span class="original">$48</span>$36</div>
+        </div>
+        <div class="bundle-card">
+            <span class="bundle-badge">Save 30%</span>
+            <div class="bundle-icon">🔥</div>
+            <div class="bundle-name">The Couples Kit</div>
+            <div class="bundle-desc">Designed for two. Communication guide included — because talking is the best foreplay.</div>
+            <ul class="bundle-items">
+                <li>Duo Strap-On Harness Kit</li>
+                <li>Velara Glide Lube (250ml)</li>
+                <li>Vibrating Ring</li>
+                <li>Couples communication card</li>
+            </ul>
+            <div class="bundle-price"><span class="original">$82</span>$57</div>
+        </div>
+        <div class="bundle-card">
+            <span class="bundle-badge">Best Value</span>
+            <div class="bundle-icon">💎</div>
+            <div class="bundle-name">The Full Set</div>
+            <div class="bundle-desc">Our most popular products. For those who know what they want.</div>
+            <ul class="bundle-items">
+                <li>Pulse Prostate Massager</li>
+                <li>Bloom Clitoral Vibrator</li>
+                <li>Velara Glide Lube (250ml)</li>
+                <li>Toy Cleaner + Storage</li>
+            </ul>
+            <div class="bundle-price"><span class="original">$106</span>$74</div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== REVIEWS ==================== -->
+<section class="reviews-section">
+    <div style="max-width: 1200px; margin: 0 auto;">
+        <div class="section-label">What people say</div>
+        <h2 class="section-title">Real reviews, real people</h2>
+        <div style="height: 48px;"></div>
+        <div class="reviews-grid">
+            <div class="review-card">
+                <div class="review-stars">⭐⭐⭐⭐⭐</div>
+                <p class="review-text">"Finally a brand that gets it. No weird pink packaging, no shame. Just good products that work."</p>
+                <div class="review-author"><strong>Alex K.</strong> · Verified Buyer</div>
+            </div>
+            <div class="review-card">
+                <div class="review-stars">⭐⭐⭐⭐⭐</div>
+                <p class="review-text">"Bought the starter kit as my first purchase ever. The discreet packaging was a lifesaver. Products are top quality for the price."</p>
+                <div class="review-author"><strong>Jordan M.</strong> · Verified Buyer</div>
+            </div>
+            <div class="review-card">
+                <div class="review-stars">⭐⭐⭐⭐⭐</div>
+                <p class="review-text">"My partner and I love the couples kit. The communication card was surprisingly helpful — we learned things about each other."</p>
+                <div class="review-author"><strong>Sam & Riley</strong> · Verified Buyers</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== COMMUNITY ==================== -->
+<section class="community-section" id="community">
+    <div class="community-icon">🏳️‍🌈</div>
+    <h2 class="community-title">We're part of the community we serve</h2>
+    <p class="community-desc">
+        5% of every sale goes to LGBTQ+ organizations worldwide. Because pleasure is a right, not a privilege. We've donated to organizations supporting queer health, rights, and education since day one.
+    </p>
+    <div class="community-stats">
+        <div class="stat">
+            <div class="stat-num">$12,400+</div>
+            <div class="stat-label">Donated to date</div>
+        </div>
+        <div class="stat">
+            <div class="stat-num">8</div>
+            <div class="stat-label">Partner organizations</div>
+        </div>
+        <div class="stat">
+            <div class="stat-num">50+</div>
+            <div class="stat-label">Countries shipped to</div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="footer">
+    <div class="footer-grid">
+        <div>
+            <div class="footer-col-title">Shop</div>
+            <ul class="footer-links">
+                <li><a href="#">For Him</a></li>
+                <li><a href="#">For Her</a></li>
+                <li><a href="#">For Couples</a></li>
+                <li><a href="#">Starter Kits</a></li>
+                <li><a href="#">Lubes & Essentials</a></li>
+            </ul>
+        </div>
+        <div>
+            <div class="footer-col-title">Learn</div>
+            <ul class="footer-links">
+                <li><a href="#">Beginner's Guide</a></li>
+                <li><a href="#">Body-Safe Materials</a></li>
+                <li><a href="#">Product Care</a></li>
+                <li><a href="#">Blog</a></li>
+            </ul>
+        </div>
+        <div>
+            <div class="footer-col-title">Support</div>
+            <ul class="footer-links">
+                <li><a href="#">Shipping & Returns</a></li>
+                <li><a href="#">FAQ</a></li>
+                <li><a href="#">Contact Us</a></li>
+                <li><a href="#">Privacy Policy</a></li>
+            </ul>
+        </div>
+        <div>
+            <div class="footer-col-title">Community</div>
+            <ul class="footer-links">
+                <li><a href="#">Our Mission</a></li>
+                <li><a href="#">LGBTQ+ Resources</a></li>
+                <li><a href="#">Instagram</a></li>
+                <li><a href="#">TikTok</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        © 2026 Velara. Pleasure Without Compromise.
+    </div>
+</footer>
+
+<!-- ==================== SCRIPTS ==================== -->
+<script>
+    // Navigation scroll effect
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+        nav.classList.toggle('scrolled', window.scrollY > 80);
+    });
+
+    // Quiz placeholder
+    function startQuiz() {
+        alert('Quiz coming soon! This will be a 6-question product matcher.');
+    }
+
+    // Intersection Observer for fade-in animations
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.product-card, .bundle-card, .review-card').forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(20px)';
+        el.style.transition = 'all 0.6s ease-out';
+        observer.observe(el);
+    });
+</script>
+
+</body>
+</html>
